@@ -22,7 +22,7 @@ export const ProjectsData = (): Projects[] => {
         "Better Auth",
         "Polar",
         "Neon",
-        "Plunk",
+        "Resend",
         "Uniwind",
         "Vite",
         "AI SDK",
