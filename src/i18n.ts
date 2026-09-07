@@ -10,6 +10,7 @@ i18n.use(initReactI18next).init({
   },
   lng: "en",
   fallbackLng: "en",
+  initAsync: false,
   interpolation: {
     escapeValue: false,
   },

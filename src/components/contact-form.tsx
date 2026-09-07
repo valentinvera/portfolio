@@ -38,14 +38,7 @@ const ContactForm = () => {
     setIsLoading(true)
     setIsSuccess(false)
 
-    const emailParams = {
-      to_name: "Destinatario",
-      from_name: values.name,
-      message: values.message,
-      reply_to: values.email,
-    }
-
-    const result = await sendEmail(emailParams)
+    const result = await sendEmail(values)
     if (result.success) {
       setIsSuccess(true)
       setTimeout(() => {
@@ -53,7 +46,7 @@ const ContactForm = () => {
         form.reset()
       }, 1000)
     } else {
-      alert("Hubo un error al enviar el correo.")
+      alert(t("main.contact_me.form.send_error"))
     }
 
     setIsLoading(false)

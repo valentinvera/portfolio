@@ -62,7 +62,8 @@
           "email_invalid": "Please enter a valid email address.",
           "message_min": "Message must be at least 10 characters."
         },
-        "call_to_action": "Send"
+        "call_to_action": "Send",
+        "send_error": "There was an error sending your message. Please try again."
       }
     },
     "errors": {

@@ -56,3 +56,11 @@
 - [**Biome**](https://biomejs.dev/) - Formatter and linter.
 - [**Bun**](https://bun.sh/) - Package manager and script runner.
 - [**Vercel**](https://vercel.com/) - Deployment platform.
+- [**Resend**](https://resend.com/) - Transactional email delivery for the contact form.
+
+## Contact form
+
+Create a local `.env.local` file, run the site with `bun run dev`, and configure the same variables
+in Vercel. The contact form calls a TanStack Start Server Function, so Resend credentials remain
+server-only. `RESEND_FROM_EMAIL` is optional while testing; a custom sender requires a domain verified
+in Resend.

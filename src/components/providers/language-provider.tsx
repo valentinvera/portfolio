@@ -10,6 +10,8 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
   const [language, setLanguage] = useState<string>(() => {
+    if (typeof window === "undefined") return "en"
+
     return localStorage.getItem("language") || "en"
   })
 
@@ -23,6 +25,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
 
   useEffect(() => {
     i18n.changeLanguage(language)
+    document.documentElement.lang = language
   }, [language, i18n])
 
   return (
