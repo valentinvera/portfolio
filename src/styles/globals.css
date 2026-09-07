@@ -1,12 +1,12 @@
 @import "tailwindcss";
-@import "./fonts.css";
+@import "@fontsource-variable/geist";
 
 @plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Inter", sans-serif;
+  --font-sans: "Geist Variable", sans-serif;
   --breakpoint-ml: 56rem;
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
