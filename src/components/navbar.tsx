@@ -25,6 +25,12 @@ const NavBar = () => {
               <TooltipTrigger asChild>
                 <Link
                   to={item.href}
+                  onClick={event => {
+                    if (window.location.pathname !== item.href) return
+
+                    event.preventDefault()
+                    window.scrollTo({ top: 0, behavior: "smooth" })
+                  }}
                   className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-12")}
                   aria-label={item.label}
                 >
