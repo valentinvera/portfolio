@@ -26,7 +26,16 @@ export const NavBarData = {
   },
   cv: {
     name: "CV",
-    url: "/static/CV - Valentín Vera.pdf",
+    files: {
+      en: {
+        url: "/static/CV EN - Valentín Vera.pdf",
+        filename: "CV EN - Valentín Vera.pdf",
+      },
+      es: {
+        url: "/static/CV - Valentín Vera.pdf",
+        filename: "CV - Valentín Vera.pdf",
+      },
+    },
     icon: Icons.download,
   },
 }

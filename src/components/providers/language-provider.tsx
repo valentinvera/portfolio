@@ -1,18 +1,20 @@
 import React, { createContext, useContext, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+type Language = "en" | "es"
+
 interface LanguageContextType {
-  language: string
+  language: Language
   toggleLanguage: () => void
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const [language, setLanguage] = useState<string>(() => {
+  const [language, setLanguage] = useState<Language>(() => {
     if (typeof window === "undefined") return "en"
 
-    return localStorage.getItem("language") || "en"
+    return localStorage.getItem("language") === "es" ? "es" : "en"
   })
 
   const { i18n } = useTranslation()

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
+import { useLanguage } from "@/components/providers/language-provider"
 import ThemeToggle from "@/components/theme-toggle"
 import { buttonVariants } from "@/components/ui/button"
 import { Dock, DockIcon } from "@/components/ui/dock"
@@ -11,6 +12,8 @@ import LanguageToggle from "./language-toggle"
 
 const NavBar = () => {
   const { t } = useTranslation()
+  const { language } = useLanguage()
+  const cvFile = NavBarData.cv.files[language]
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto mb-4 flex h-full max-h-14 origin-bottom">
@@ -62,8 +65,8 @@ const NavBar = () => {
           <Tooltip>
             <TooltipTrigger asChild>
               <a
-                href={NavBarData.cv.url}
-                download
+                href={cvFile.url}
+                download={cvFile.filename}
                 className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-12")}
                 aria-label={NavBarData.cv.name}
               >
