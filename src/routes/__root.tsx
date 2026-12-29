@@ -10,7 +10,7 @@ const title = "Valentín Vera | Full Stack Developer"
 
 const description =
   "Full stack developer from Argentina. I design and build digital products that make everyday work simpler."
-const socialImage = "https://valentinvera.vercel.app/static/valentin-vera-origami.png"
+const socialImage = "https://valentinvera.dev/static/valentin-vera-origami.png"
 const socialImageAlt =
   "Valentín Vera, Full Stack Developer. A monochrome origami bird carries the mountains and lakes of Bariloche in its wings."
 
@@ -57,7 +57,7 @@ export const Route = createRootRoute({
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: socialImageAlt },
       { property: "og:site_name", content: "Valentín Vera" },
-      { property: "og:url", content: "https://valentinvera.vercel.app" },
+      { property: "og:url", content: "https://valentinvera.dev/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },

@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://valentinvera.vercel.app/sitemap.xml
+Sitemap: https://valentinvera.dev/sitemap.xml
