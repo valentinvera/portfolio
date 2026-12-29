@@ -1,25 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { useTranslation } from "react-i18next"
+import { useLanguage } from "@/components/providers/language-provider"
 import AboutMe from "@/components/sections/about-me"
 import Contact from "@/components/sections/contact"
 import Hero from "@/components/sections/hero"
 import Projects from "@/components/sections/projects"
 import Skills from "@/components/sections/skills"
-import { useDocumentTitle } from "@/hooks/useDocumentTitle"
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
 })
 
 function HomeComponent() {
-  const { i18n } = useTranslation()
-
-  useDocumentTitle(
-    i18n.language === "es"
-      ? "Valentín Vera - Desarrollador Full Stack"
-      : "Valentín Vera - Full Stack Developer",
-  )
-
+  const { language } = useLanguage()
   return (
     <>
       <Hero />
@@ -27,6 +19,10 @@ function HomeComponent() {
       <AboutMe />
       <Skills />
       <Contact />
+      <footer>
+        <span>© {new Date().getFullYear()} Valentín Vera</span>
+        <a href="#top">{language === "es" ? "Volver arriba" : "Back to top"} ↑</a>
+      </footer>
     </>
   )
 }

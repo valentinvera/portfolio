@@ -29,12 +29,3 @@ export type Stack =
   | "Plunk"
   | "Uniwind"
   | "Vite"
-
-export interface Projects {
-  imgUrl: string
-  title: string
-  description: string
-  tags: Stack[]
-  url: string
-  repositoryUrl: string
-}

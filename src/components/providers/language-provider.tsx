@@ -1,23 +1,22 @@
-import React, { createContext, useContext, useEffect, useState } from "react"
-import { useTranslation } from "react-i18next"
+import React, { createContext, useContext, useLayoutEffect, useState } from "react"
+import { messages } from "@/i18n"
 
 type Language = "en" | "es"
 
 interface LanguageContextType {
   language: Language
+  copy: typeof messages.en
   toggleLanguage: () => void
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const [language, setLanguage] = useState<Language>(() => {
-    if (typeof window === "undefined") return "en"
+  const [language, setLanguage] = useState<Language>("en")
 
-    return localStorage.getItem("language") === "es" ? "es" : "en"
-  })
-
-  const { i18n } = useTranslation()
+  useLayoutEffect(() => {
+    if (localStorage.getItem("language") === "es") setLanguage("es")
+  }, [])
 
   const toggleLanguage = () => {
     const newLang = language === "es" ? "en" : "es"
@@ -25,13 +24,12 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     localStorage.setItem("language", newLang)
   }
 
-  useEffect(() => {
-    i18n.changeLanguage(language)
+  useLayoutEffect(() => {
     document.documentElement.lang = language
-  }, [language, i18n])
+  }, [language])
 
   return (
-    <LanguageContext.Provider value={{ language, toggleLanguage }}>
+    <LanguageContext.Provider value={{ language, toggleLanguage, copy: messages[language] }}>
       {children}
     </LanguageContext.Provider>
   )

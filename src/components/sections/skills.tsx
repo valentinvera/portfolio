@@ -1,21 +1,25 @@
-import { useTranslation } from "react-i18next"
-import { SkillsData as icons } from "@/data/skills"
-import IconWall from "../icon-wall"
+import { useEffect, useRef } from "react"
+import { useLanguage } from "@/components/providers/language-provider"
+import { SkillsData } from "@/data/skills"
+import { startSkills } from "./skill-motion"
+import "./skills.css"
 
-const Skills = () => {
-  const { t } = useTranslation()
-
+export default function Skills() {
+  const { copy } = useLanguage()
+  const field = useRef<HTMLDivElement>(null)
+  useEffect(() => startSkills(field.current!), [])
   return (
-    <section className="pb-20">
-      <h2 className="font-medium ml:text-3xl text-2xl">{t("main.skills.title")}</h2>
-      <IconWall
-        items={icons}
-        size="clamp(6.5rem, 5.75rem + 2vw, 8rem)"
-        bgColor=""
-        className="ml:mt-4 mt-2"
-      />
+    <section>
+      <h2>{copy.skills.title}</h2>
+      <div ref={field} className="tags skill-field">
+        <canvas aria-hidden="true" />
+        <div className="sr-only" role="status" />
+        {SkillsData.map(label => (
+          <button type="button" key={label} aria-pressed="false">
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
     </section>
   )
 }
-
-export default Skills

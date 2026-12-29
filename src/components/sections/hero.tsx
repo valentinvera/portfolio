@@ -1,20 +1,45 @@
-import { useTranslation } from "react-i18next"
+import Landscape from "../landscape"
+import { Download, Mail } from "lucide-react"
+import { NavBarData } from "@/data/navbar"
+import { useLanguage } from "../providers/language-provider"
 
-const Hero = () => {
-  const { t } = useTranslation()
-
+export default function Hero() {
+  const { language } = useLanguage()
+  const es = language === "es"
+  const cv = NavBarData.cv.files[language]
   return (
-    <section className="pb-20 md:pt-8 lg:pt-12">
-      <div className="flex flex-col gap-2 ml:gap-6 sm:gap-4">
-        <h1 className="font-bold ml:text-5xl text-4xl leading-tight sm:pr-0 sm:leading-none">
-          {t("main.hero.title")}
-        </h1>
-        <div className="ml:-mb-3 ml:w-[80%] ml:text-xl text-muted-foreground sm:w-[65%]">
-          {t("main.hero.subtitle")}
-        </div>
+    <header>
+      <Landscape />
+      <h1>Valentín Vera.</h1>
+      <p>
+        {es ? (
+          <>
+            <strong>Desarrollador full stack</strong> de Argentina. Diseño y construyo productos
+            digitales que simplifican el trabajo de las personas.
+          </>
+        ) : (
+          <>
+            <strong>Full-stack developer</strong> from Argentina. I design and build digital
+            products that make everyday work simpler.
+          </>
+        )}
+      </p>
+      <div className="links">
+        <a href="#contact">
+          <Mail size={17} />
+          {es ? "Escribime" : "Email me"}
+        </a>
+        {Object.values(NavBarData.contact.social).map(({ name, url, icon: Icon }) => (
+          <a aria-label={name} key={name} href={url} target="_blank" rel="noreferrer">
+            <Icon className="size-4" size={16} />
+            {name}
+          </a>
+        ))}
+        <a href={cv.url} download={cv.filename}>
+          <Download size={16} />
+          {es ? "CV" : "Resume"}
+        </a>
       </div>
-    </section>
+    </header>
   )
 }
-
-export default Hero

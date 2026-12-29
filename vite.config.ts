@@ -9,7 +9,8 @@ export default defineConfig({
   plugins: [
     nitro(),
     tanstackStart({
-      spa: {
+      prerender: {
+        crawlLinks: false,
         enabled: true,
       },
     }),

@@ -1,95 +1,58 @@
-import { Link } from "@tanstack/react-router"
-import { ArrowUpRight } from "lucide-react"
-import { useMemo } from "react"
-import { useTranslation } from "react-i18next"
-import { technologies } from "@/data/technologies"
-import { Icons } from "@/icons"
-import { Projects } from "@/types/projects"
-import SpotlightCard from "./spotlight-card"
-import { Badge } from "./ui/badge"
-import { FollowerPointerCard } from "./ui/following-pointer"
+import { ArrowUpRight, Plus } from "lucide-react"
+import { useId, useState } from "react"
+import { useLanguage } from "@/components/providers/language-provider"
+import type { projects } from "@/data/projects"
+import SiftlaneMark from "./siftlane-mark"
 
-const ProjectCard = ({ imgUrl, title, description, tags, url, repositoryUrl }: Projects) => {
-  const { t, i18n } = useTranslation()
-  const tagIcons = useMemo(() => {
-    const tagIconMap = new Map()
-    technologies.map(tech => {
-      tagIconMap.set(tech.stack, <tech.icon size={14} className="ml:size-4 size-3.5" />)
-    })
-    return tagIconMap
-  }, [])
-
+export default function ProjectCard({
+  imgUrl,
+  title,
+  tags,
+  url,
+  social,
+}: (typeof projects)[number]) {
+  const { copy } = useLanguage()
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const label = open ? copy.projects.see_less : copy.projects.see_more
   return (
-    <SpotlightCard spotlightColor="rgba(255, 255, 255, 0.25)">
-      <article>
-        <FollowerPointerCard title={t("main.projects.following_pointer")}>
-          <Link
-            to={url}
-            target="_blank"
-            className="cursor-none"
-            aria-label={
-              i18n.language === "es"
-                ? `Abrir sitio web del proyecto ${title}`
-                : `Open project web site ${title}`
-            }
-          >
-            {imgUrl && (
-              <img
-                src={imgUrl}
-                alt={title}
-                className="aspect-video h-auto max-h-64 w-full rounded-t-md object-cover"
-                loading="lazy"
-              />
-            )}
-          </Link>
-        </FollowerPointerCard>
-        <div className="flex flex-col gap-2 px-4 pt-4 pb-6">
-          <div className="flex items-center justify-between">
-            <Link
-              to={url}
-              target="_blank"
-              className="group flex items-center gap-1.5 decoration-muted-foreground underline-offset-6 hover:underline"
-              aria-label={
-                i18n.language === "es"
-                  ? `Abrir sitio web del proyecto ${title}`
-                  : `Open project web site ${title}`
-              }
-            >
-              <span className="ml:text-xl text-lg">{title}</span>
-              <ArrowUpRight
-                size={16}
-                className="size-4 transition-transform duration-300 ease-in-out group-hover:translate-x-1"
-              />
-            </Link>
-            <Link
-              to={repositoryUrl}
-              target="_blank"
-              aria-label={
-                i18n.language === "es"
-                  ? `Abrir repositorio del proyecto ${title} en github`
-                  : `Open ${title} project repository in github`
-              }
-            >
-              <Icons.github size={16} className="size-4" />
-            </Link>
-          </div>
-          <p className="mb-2 ml:text-lg text-muted-foreground">{description}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {tags.map(tag => (
-              <Badge
-                key={tag}
-                variant="secondary"
-                className="flex shrink-0 items-center justify-center gap-2 px-2 py-1 font-medium"
-              >
-                {tagIcons.get(tag)}
-                <span className="ml:text-sm text-accent-foreground">{tag}</span>
-              </Badge>
-            ))}
+    <article>
+      <a className="project" href={url} target="_blank" rel="noreferrer">
+        <SiftlaneMark src={imgUrl} />
+        <div>
+          <h3>
+            {title}
+            <ArrowUpRight size={16} />
+          </h3>
+          <p>{copy.projects.items[title].summary}</p>
+        </div>
+      </a>
+      <button
+        type="button"
+        className="more"
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={label + " · " + title}
+        title={label}
+        onClick={() => setOpen(!open)}
+      >
+        <Plus size={19} />
+      </button>
+      <div id={id} className="panel" inert={!open}>
+        <div>
+          <div className="project-info">
+            <p>{copy.projects.items[title].description}</p>
+            <div className="tags">
+              {tags.map(tag => (
+                <span key={tag}>{tag}</span>
+              ))}
+            </div>
+            <a href={social} target="_blank" rel="noreferrer">
+              {copy.projects.follow} <ArrowUpRight size={15} />
+            </a>
           </div>
         </div>
-      </article>
-    </SpotlightCard>
+      </div>
+    </article>
   )
 }
-
-export default ProjectCard

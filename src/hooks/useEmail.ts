@@ -12,9 +12,7 @@ export const useEmail = () => {
 
   const sendEmail = async (params: EmailParams) => {
     try {
-      await sendContact({ data: params })
-
-      return { success: true }
+      return await sendContact({ data: params })
     } catch (error) {
       console.error("Error al enviar el correo:", error)
       return { success: false }

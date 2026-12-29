@@ -1,25 +1,26 @@
-import { Icons } from "@/icons"
+import { Github } from "@/icons/github"
+import { Linkedin } from "@/icons/linkedin"
+import { XTwitter } from "@/icons/x-twitter"
 
 export const NavBarData = {
-  navigation: [{ href: "/", icon: Icons.house, label: "main.navbar.navigation.label.house" }],
   contact: {
     social: {
       GitHub: {
         name: "GitHub",
         url: "https://github.com/valentinvera",
-        icon: Icons.github,
+        icon: Github,
         navbar: true,
       },
       LinkedIn: {
         name: "LinkedIn",
         url: "https://www.linkedin.com/in/valentinvera",
-        icon: Icons.linkedin,
+        icon: Linkedin,
         navbar: true,
       },
       X: {
         name: "X",
         url: "https://x.com/vvalentinvera",
-        icon: Icons.xTwitter,
+        icon: XTwitter,
         navbar: true,
       },
     },
@@ -36,6 +37,5 @@ export const NavBarData = {
         filename: "CV - Valentín Vera.pdf",
       },
     },
-    icon: Icons.download,
   },
 }

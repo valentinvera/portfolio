@@ -3,7 +3,7 @@
   "framework": "tanstack-start",
   "headers": [
     {
-      "source": "/:all*.woff2",
+      "source": "/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

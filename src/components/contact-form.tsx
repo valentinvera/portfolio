@@ -1,130 +1,119 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { useTranslation } from "react-i18next"
-import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { type FormEvent, useEffect, useState } from "react"
 import { useEmail } from "@/hooks/useEmail"
-import { Icons } from "@/icons"
-import { ContactFormValues, createContactFormSchema } from "@/schemas/contact-form"
+import { Check } from "@/icons/check"
+import { LoaderCircle } from "@/icons/loader"
+import { Send } from "@/icons/send"
+import { type ContactField, contactFields, fieldError } from "@/schemas/contact-form"
+import PaperFlight from "./paper-flight"
+import { useLanguage } from "./providers/language-provider"
 
-const ContactForm = () => {
+type Errors = Partial<Record<ContactField, ReturnType<typeof fieldError>>>
+const limits = { name: 80, email: 254, message: 5000 }
+
+export default function ContactForm() {
   const { sendEmail } = useEmail()
-  const { t } = useTranslation()
-  const [isLoading, setIsLoading] = useState<boolean>(false)
-  const [isSuccess, setIsSuccess] = useState<boolean>(false)
+  const { copy } = useLanguage()
+  const text = copy.contact_me.form
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle")
+  const [errors, setErrors] = useState<Errors>({})
 
-  const contactFormSchema = createContactFormSchema(t)
+  useEffect(() => {
+    if (status !== "sent") return
+    const timer = window.setTimeout(() => setStatus("idle"), 3500)
+    return () => window.clearTimeout(timer)
+  }, [status])
 
-  const form = useForm<ContactFormValues>({
-    resolver: zodResolver(contactFormSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      message: "",
-    },
-  })
-
-  async function onSubmit(values: ContactFormValues) {
-    setIsLoading(true)
-    setIsSuccess(false)
-
-    const result = await sendEmail(values)
-    if (result.success) {
-      setIsSuccess(true)
-      setTimeout(() => {
-        setIsSuccess(false)
-        form.reset()
-      }, 1000)
-    } else {
-      alert(t("main.contact_me.form.send_error"))
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (status !== "idle") return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const values = {
+      name: String(data.get("name")),
+      email: String(data.get("email")),
+      message: String(data.get("message")),
     }
-
-    setIsLoading(false)
+    const issues: Errors = {}
+    for (const key of contactFields) issues[key] = fieldError(key, values[key])
+    setErrors(issues)
+    const first = contactFields.find(key => issues[key])
+    if (first) {
+      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+      return
+    }
+    setStatus("sending")
+    const result = await sendEmail(values)
+    if (result?.success) {
+      form.reset()
+      setStatus("sent")
+    } else {
+      setStatus("idle")
+      alert(text.send_error)
+    }
   }
-
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="mb-6 flex flex-col gap-6 sm:flex-row sm:gap-4">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem className="flex w-full flex-col gap-0.5">
-                <FormLabel className="">{t("main.contact_me.form.labels.name")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("main.contact_me.form.placeholders.name")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem className="flex w-full flex-col gap-0.5">
-                <FormLabel>{t("main.contact_me.form.labels.email")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("main.contact_me.form.placeholders.email")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <FormField
-          control={form.control}
-          name="message"
-          render={({ field }) => (
-            <FormItem className="flex w-full flex-col gap-0.5">
-              <FormLabel>{t("main.contact_me.form.labels.message")}</FormLabel>
-              <FormControl>
-                <Textarea
-                  className="h-32 resize-none"
-                  placeholder={t("main.contact_me.form.placeholders.message")}
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+  function field(key: ContactField) {
+    const error = errors[key]
+    const id = "contact-" + key
+    const Tag = key === "message" ? "textarea" : "input"
+    return (
+      <div className="flex w-full flex-col gap-0.5 space-y-2">
+        <label htmlFor={id} className="font-medium text-sm leading-none">
+          {text.labels[key]}
+        </label>
+        <Tag
+          id={id}
+          name={key}
+          type={key === "email" ? "email" : undefined}
+          autoComplete={key === "message" ? undefined : key}
+          className="w-full border shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          maxLength={limits[key]}
+          required
+          placeholder={text.placeholders[key]}
+          aria-invalid={!!error}
+          aria-describedby={error ? id + "-error" : undefined}
+          onChange={e => {
+            if (errors[key] !== undefined)
+              setErrors({ ...errors, [key]: fieldError(key, e.currentTarget.value) })
+          }}
         />
-
-        <Button
+        {error && (
+          <p role="alert" id={id + "-error"} className="font-medium text-[0.8rem]">
+            {text.errors[error]}
+          </p>
+        )}
+      </div>
+    )
+  }
+  return (
+    <>
+      <form method="post" noValidate onSubmit={onSubmit} className="space-y-4">
+        <div className="flex flex-col gap-4 sm:flex-row">
+          {field("name")}
+          {field("email")}
+        </div>
+        {field("message")}
+        <button
           type="submit"
-          className="group flex cursor-pointer items-center justify-center"
-          disabled={isLoading}
+          aria-label={text.call_to_action}
+          className="group flex items-center justify-center gap-2 bg-primary font-medium text-primary-foreground text-sm shadow hover:bg-primary/90 disabled:opacity-50"
+          disabled={status !== "idle"}
         >
-          {isLoading ? (
-            <Icons.loaderCircle size={16} className="size-4 animate-spin" />
-          ) : isSuccess ? (
-            <Icons.check size={16} className="size-4" />
+          {status === "sending" ? (
+            <LoaderCircle size={16} className="size-4 animate-spin" />
+          ) : status === "sent" ? (
+            <Check size={16} className="size-4" />
           ) : (
             <>
-              <span>{t("main.contact_me.form.call_to_action")}</span>
-              <Icons.send
+              <span>{text.call_to_action}</span>
+              <Send
                 size={16}
-                className="size-4 transition-all duration-200 group-hover:translate-x-0.5"
+                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
               />
             </>
           )}
-        </Button>
+        </button>
       </form>
-    </Form>
+      {status === "sent" && <PaperFlight />}
+    </>
   )
 }
-
-export default ContactForm

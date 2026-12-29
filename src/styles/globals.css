@@ -1,5 +1,13 @@
-@import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "tailwindcss" source(none);
+@source "../routes";
+@source "../components";
+@source not "../components/ui";
+@font-face {
+  font-family: "Geist Variable";
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: optional;
+}
 
 @plugin "tailwindcss-animate";
 
@@ -48,57 +56,67 @@
 
   :root {
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 10%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --secondary: 0 0% 95.9%;
+    --secondary-foreground: 0 0% 10%;
+    --muted: 0 0% 95.9%;
+    --muted-foreground: 0 0% 46.1%;
+    --accent: 0 0% 95.9%;
+    --accent-foreground: 0 0% 10%;
+    --destructive: var(--foreground);
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 3.9%;
+    --chart-1: 0 0% 61%;
+    --chart-2: 0 0% 39%;
+    --chart-3: 0 0% 24%;
+    --chart-4: 0 0% 66%;
+    --chart-5: 0 0% 67%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
+    --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
+    --card: 0 0% 3.9%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: 0 0% 3.9%;
     --popover-foreground: 0 0% 98%;
     --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
+    --primary-foreground: 0 0% 10%;
+    --secondary: 0 0% 15.9%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
+    --muted: 0 0% 15.9%;
+    --muted-foreground: 0 0% 64.9%;
+    --accent: 0 0% 15.9%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: var(--foreground);
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --border: 0 0% 15.9%;
+    --input: 0 0% 15.9%;
+    --ring: 0 0% 83.9%;
+    --chart-1: 0 0% 50%;
+    --chart-2: 0 0% 45%;
+    --chart-3: 0 0% 55%;
+    --chart-4: 0 0% 60%;
+    --chart-5: 0 0% 55%;
+  }
+
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  @supports not (scrollbar-gutter: stable) {
+    html {
+      overflow-y: scroll;
+    }
   }
 
   html,
@@ -115,41 +133,506 @@
   }
 }
 
-@layer utilities {
-  @keyframes scrollX {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
+:root {
+  --background: 0 0% 98%;
+  --foreground: 0 0% 13%;
+  --muted-foreground: 0 0% 37%;
+  --line: #dedede;
+  --wash: #efefef;
+  --hover: #000;
+  accent-color: #555;
+}
+:root.dark {
+  --background: 0 0% 10%;
+  --foreground: 0 0% 93%;
+  --muted-foreground: 0 0% 72%;
+  --line: #383838;
+  --wash: #282828;
+  color-scheme: dark;
+  --hover: #fff;
+}
+#root {
+  max-width: 568px;
+  padding: 32px 24px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+nav,
+.tools,
+.links,
+.links a,
+footer,
+h3,
+.project,
+.project-info a {
+  display: flex;
+  align-items: center;
+}
+nav {
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+/* Reserve the wider label in each language before hydration. */
+nav a[href="/#projects"] {
+  min-width: 4.9em;
+}
+nav a[href="/#about"] {
+  min-width: 4.4em;
+  white-space: nowrap;
+}
+nav a[href="/#contact"] {
+  min-width: 4.35em;
+}
+nav a:first-child {
+  margin-right: auto;
+}
+.tools {
+  gap: 12px;
+  position: relative;
+  padding-left: 16px;
+  font-size: 13px;
+}
+.tools:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 16px;
+  border-left: 1px solid var(--line);
+}
+.tools button {
+  height: 36px;
+  min-width: 24px;
+  display: grid;
+  place-items: center;
+}
+a,
+button,
+.more {
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+a:hover,
+.more:hover,
+.project:hover h3,
+.project:hover h3 svg {
+  color: var(--hover);
+}
+nav > a > span,
+.tools button {
+  position: relative;
+}
+nav > a > span {
+  display: inline-block;
+}
+nav > a > span::after,
+.tools button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+  transform: scaleX(0);
+  transition: transform 160ms ease-out;
+}
+.tools button::after {
+  inset-inline: 4px;
+  bottom: 6px;
+}
+nav > a:is(:hover, :focus-visible) > span::after,
+.tools button:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+.landscape {
+  width: 100%;
+  margin: 24px 0;
+  display: block;
+  position: relative;
+  aspect-ratio: 3 / 1;
+  cursor: crosshair;
+  mix-blend-mode: multiply;
+}
+.landscape canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landscape:disabled {
+  cursor: default;
+}
+.dark .landscape {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+h1,
+h2 {
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+p,
+footer,
+.links,
+.more,
+.tags {
+  color: hsl(var(--muted-foreground));
+}
+p {
+  line-height: 1.55;
+}
+header p {
+  margin: 6px 0 12px;
+  text-wrap: pretty;
+}
+strong,
+h3 {
+  color: hsl(var(--foreground));
+  font-weight: 550;
+}
+.links {
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 500;
+}
+.links a {
+  gap: 6px;
+  min-height: 32px;
+}
+section {
+  margin-top: 36px;
+  scroll-margin-top: 28px;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+h2:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.project {
+  gap: 12px;
+}
+.project-logo {
+  overflow: hidden;
+  background: #000;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+h3 {
+  gap: 5px;
+  font-size: 14px;
+  letter-spacing: -0.025em;
+}
+h3 svg {
+  color: #858585;
+  transition: transform 0.2s;
+}
+.project:hover svg {
+  transform: translate(2px, -2px);
+}
+.project p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.more {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wash);
+  transition:
+    color 0.25s,
+    background 0.3s,
+    transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.more:active {
+  transform: scale(0.85);
+}
+.more svg {
+  transition: transform 0.45s cubic-bezier(0.25, 1.45, 0.45, 1);
+}
+.more[aria-expanded="true"] {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.more[aria-expanded="true"] svg {
+  transform: rotate(135deg);
+}
+.panel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s;
+}
+.panel > div {
+  overflow: hidden;
+}
+.more[aria-expanded="true"] + .panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.project-info {
+  padding: 12px 0 0 50px;
+  font-size: 14px;
+}
+.project-info .tags {
+  margin: 12px 0;
+}
+.project-info a {
+  width: fit-content;
+  gap: 5px;
+  font-weight: 500;
+}
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tags span {
+  background: var(--wash);
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+#about p + p {
+  margin-top: 12px;
+}
+#contact input,
+#contact textarea {
+  background: transparent;
+  border-color: var(--line);
+  border-radius: 8px;
+  padding: 9px 12px;
+  height: auto;
+  font-size: 14px;
+}
+#contact textarea {
+  height: 104px;
+  resize: vertical;
+}
+#contact button {
+  border-radius: 24px;
+  padding: 0 18px;
+  height: 38px;
+  min-width: 104px;
+}
+footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 36px;
+  padding: 18px 0 32px;
+  font-size: 13px;
+}
+@media (max-width: 620px) {
+  #root {
+    padding: 18px 20px 0;
+  }
+  nav {
+    gap: 14px;
+    font-size: 13px;
+  }
+  .tools {
+    gap: 7px;
+    padding-left: 10px;
   }
 
-  .animate-scrollX {
-    animation: scrollX var(--duration) linear infinite;
+  #contact input,
+  #contact textarea {
+    font-size: 16px;
   }
-
-  .mask-horizontal::before,
-  .mask-horizontal::after {
-    @apply content-[""] pointer-events-none absolute top-0 bottom-0 w-[10%] z-[2];
+  .project-info {
+    padding-left: 0;
   }
-
-  .mask-horizontal::before {
-    @apply left-0;
-    background: linear-gradient(to right, hsl(var(--background)), transparent);
+}
+@media (max-width: 450px) {
+  .links a:not(:first-child, :last-child) {
+    font-size: 0;
+    gap: 0;
+    min-width: 30px;
+    justify-content: center;
   }
-
-  .mask-horizontal::after {
-    @apply right-0;
-    background: linear-gradient(to left, hsl(var(--background)), transparent);
+  .links {
+    column-gap: 4px;
+    justify-content: space-between;
   }
-
-  .paused .animate-scrollX {
-    animation-play-state: paused !important;
+}
+@media (max-width: 380px) {
+  nav {
+    gap: 8px;
+    font-size: 12px;
   }
+  .tools {
+    gap: 3px;
+    padding-left: 5px;
+  }
+  #root {
+    padding-inline: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  *,
+  *::after {
+    transition: none !important;
+  }
+}
 
-  .reverse-x {
-    animation-direction: reverse;
-    animation-delay: -3s;
+::selection {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+:focus-visible {
+  outline-color: currentColor;
+}
+#contact [aria-invalid="true"] {
+  border-color: currentColor;
+}
+.mascot {
+  display: block;
+  position: relative;
+  width: 178%;
+  max-width: none;
+  transform: translate(-22.5%, -23%);
+}
+.monogram {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  min-height: 40px;
+}
+.monogram svg {
+  width: 32px;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.monogram [data-flying] .wing {
+  filter: drop-shadow(0 0 1px hsl(var(--background)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .monogram [data-flying] circle {
+    animation: beacon 0.88s ease-in-out infinite alternate;
+    transform-origin: 40px 21px;
+  }
+}
+@keyframes beacon {
+  to {
+    transform: scale(1.55);
+    opacity: 1;
+  }
+}
+@media (max-width: 350px) {
+  nav {
+    gap: 5px;
+  }
+  nav a[href^="/#"] {
+    min-width: auto;
+  }
+  .monogram svg {
+    width: 27px;
+  }
+  .tools {
+    gap: 0;
+    padding-left: 3px;
+  }
+  #root {
+    padding-inline: 12px;
+  }
+}
+/* Compensate for the extra paper around the city engraving. */
+.landscape.city {
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to right, transparent, #000 3% 97%, transparent),
+    linear-gradient(to bottom, transparent, #000 6% 93%, transparent);
+  mask-composite: intersect;
+}
+.city img {
+  transform-origin: top center;
+}
+nav:has(+ header .city) .monogram [data-flying] .wing {
+  filter: drop-shadow(0 0 1px #fff);
+}
+.mascot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.project-logo {
+  transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project:is(:hover, :focus-visible) .mascot svg {
+    opacity: 1;
+    transform: none;
+  }
+  .project:is(:hover, :focus-visible) .project-logo {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  .project:is(:hover, :focus-visible) .eyes {
+    animation: blink 3s infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+}
+@keyframes blink {
+  0%,
+  9%,
+  16%,
+  100% {
+    transform: scaleY(1);
+  }
+  12% {
+    transform: scaleY(0.06);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project:is(:hover, :focus-visible) .smile {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: smile 0.38s ease-out both;
+  }
+}
+@keyframes smile {
+  from {
+    transform: scale(0.55, 0.25);
+  }
+  to {
+    transform: scale(1.15, 1);
   }
 }
