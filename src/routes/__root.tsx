@@ -81,7 +81,7 @@ export const Route = createRootRoute({
         href: geistUrl,
       },
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/static/favicon.svg" },
+      { rel: "icon", type: "image/svg+xml", href: "/static/favicon.svg?v=2" },
     ],
   }),
   component: RootComponent,
