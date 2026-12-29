@@ -161,7 +161,6 @@ nav,
 .tools,
 .links,
 .links a,
-footer,
 h3,
 .project,
 .project-info a {
@@ -445,7 +444,6 @@ h3 svg {
   min-width: 104px;
 }
 footer {
-  justify-content: space-between;
   border-top: 1px solid var(--line);
   margin-top: 36px;
   padding: 18px 0 32px;
@@ -541,17 +539,10 @@ footer {
 .monogram [data-flying] .wing {
   filter: drop-shadow(0 0 1px hsl(var(--background)));
 }
-@media (prefers-reduced-motion: no-preference) {
-  .monogram [data-flying] circle {
-    animation: beacon 0.88s ease-in-out infinite alternate;
-    transform-origin: 40px 21px;
-  }
-}
-@keyframes beacon {
-  to {
-    transform: scale(1.55);
-    opacity: 1;
-  }
+.monogram [data-flying] circle {
+  stroke: hsl(var(--background));
+  stroke-width: 0.9;
+  paint-order: stroke;
 }
 @media (max-width: 350px) {
   nav {

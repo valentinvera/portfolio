@@ -403,6 +403,8 @@ export default function Landscape() {
     <button
       type="button"
       className="landscape"
+      data-sun-x={scene.x}
+      data-sun-y={scene.y}
       ref={button}
       aria-label={
         language === "es"

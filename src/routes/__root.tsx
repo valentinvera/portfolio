@@ -10,9 +10,9 @@ const title = "Valentín Vera | Full Stack Developer"
 
 const description =
   "Full stack developer from Argentina. I design and build digital products that make everyday work simpler."
-const socialImage = "https://valentinvera.dev/static/valentin-vera-origami.png"
+const socialImage = "https://valentinvera.dev/static/valentin-vera-inversion.png"
 const socialImageAlt =
-  "Valentín Vera, Full Stack Developer. A monochrome origami bird carries the mountains and lakes of Bariloche in its wings."
+  "Valentín Vera, Full Stack Developer. A flock of paper birds forms the VV monogram above a sailboat between two mirrored mountain ranges in Bariloche."
 
 const themeScript = `
   try {
@@ -81,7 +81,7 @@ export const Route = createRootRoute({
         href: geistUrl,
       },
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/static/favicon.svg?v=2" },
+      { rel: "icon", type: "image/svg+xml", href: "/static/favicon.svg?v=8" },
     ],
   }),
   component: RootComponent,

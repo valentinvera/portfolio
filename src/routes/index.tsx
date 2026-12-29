@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { useLanguage } from "@/components/providers/language-provider"
 import AboutMe from "@/components/sections/about-me"
 import Contact from "@/components/sections/contact"
 import Hero from "@/components/sections/hero"
@@ -11,7 +10,6 @@ export const Route = createFileRoute("/")({
 })
 
 function HomeComponent() {
-  const { language } = useLanguage()
   return (
     <>
       <Hero />
@@ -21,7 +19,6 @@ function HomeComponent() {
       <Contact />
       <footer>
         <span>© {new Date().getFullYear()} Valentín Vera</span>
-        <a href="#top">{language === "es" ? "Volver arriba" : "Back to top"} ↑</a>
       </footer>
     </>
   )

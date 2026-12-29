@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react"
 import { useLanguage } from "@/components/providers/language-provider"
 
-import { restingV } from "./mark-path"
+import { baseline, menuDot as dot, pathData, type Vertex, wings } from "./mark-path"
 
 const clamp = (t: number) => Math.max(0, Math.min(1, t))
 const ease = (t: number) => t * t * (3 - 2 * t)
@@ -28,7 +28,7 @@ function launch(svg: SVGSVGElement, landscape: HTMLElement) {
   const left = (scene.left - bounds.left) * scale,
     top = (scene.top - bounds.top) * scale
   const birds = Array.from(svg.querySelectorAll<SVGGElement>(".wing")).map((group, i) => {
-    const offset = i === 0 ? 13 : 27
+    const { x: offset, outline } = wings[i]
     const xs = [
       offset,
       left + w * 0.12,
@@ -43,7 +43,7 @@ function launch(svg: SVGSVGElement, landscape: HTMLElement) {
       offset,
     ]
     const ys = [
-      24,
+      baseline,
       top + h * 0.07,
       top + h * 0.02,
       top + h * 0.25,
@@ -53,11 +53,12 @@ function launch(svg: SVGSVGElement, landscape: HTMLElement) {
       top + h * 0.8,
       top + h * 0.46,
       top + h * 0.31,
-      24,
+      baseline,
     ]
     return {
       group,
       offset,
+      outline,
       xs,
       ys,
       shape: group.querySelector("path")!,
@@ -65,6 +66,23 @@ function launch(svg: SVGSVGElement, landscape: HTMLElement) {
       trail: svg.querySelectorAll("polyline")[i],
     }
   })
+  const stopDot = svg.querySelector("circle")!
+  const sunX = left + w * Number(landscape.dataset.sunX)
+  const sunY = top + h * Number(landscape.dataset.sunY)
+  const foldTime = 290
+  const duration = 4700 + foldTime * 2
+  function moveDot(ms: number) {
+    // Rewind the same path on landing. All coordinates are in the mark's viewBox.
+    const time = Math.min(ms, duration - ms)
+    const travel = ease(clamp((time - 140) / 1260))
+    const arc = Math.sin(Math.PI * travel)
+    const x = mix(dot.cx, sunX, travel)
+    const y = mix(dot.cy, sunY, travel) - 0.23 * h * arc
+    const merge = ease(clamp((time - 1210) / 310))
+    stopDot.setAttribute("transform", `translate(${x - dot.cx} ${y - dot.cy})`)
+    stopDot.setAttribute("r", String(mix(dot.r, w * 0.02, merge)))
+    stopDot.setAttribute("opacity", String(1 - merge))
+  }
   const start = performance.now()
   let frame = 0,
     entered = false,
@@ -74,9 +92,12 @@ function launch(svg: SVGSVGElement, landscape: HTMLElement) {
     cancelAnimationFrame(frame)
     if (entered) landscape.dispatchEvent(new Event("flight-end"))
     svg.removeAttribute("data-flying")
-    for (const { group, shape, offset, trail, fold } of birds) {
-      group.setAttribute("transform", `translate(${offset} 24)`)
-      shape.setAttribute("d", restingV(offset))
+    stopDot.removeAttribute("transform")
+    stopDot.removeAttribute("opacity")
+    stopDot.setAttribute("r", String(dot.r))
+    for (const { group, shape, offset, outline, trail, fold } of birds) {
+      group.setAttribute("transform", `translate(${offset} ${baseline})`)
+      shape.setAttribute("d", pathData(outline, 0, "menu"))
       fold.removeAttribute("points")
       trail.removeAttribute("points")
     }
@@ -84,13 +105,18 @@ function launch(svg: SVGSVGElement, landscape: HTMLElement) {
     media.removeEventListener("change", stop)
   }
   function draw(now: number) {
-    const elapsed = now - start
-    if (elapsed >= 4700) {
+    const elapsed = Math.max(0, now - start)
+    if (elapsed >= duration) {
       stop()
       return
     }
-    birds.forEach(({ group, xs, ys, shape, trail, fold }, i) => {
-      const t = clamp((elapsed - i * 260) / 4440)
+    moveDot(elapsed)
+    birds.forEach(({ group, xs, ys, shape, trail, fold, outline }, i) => {
+      const launchTime = elapsed - foldTime - i * 260
+      const t = clamp(launchTime / 4440)
+      // Pull the wingtips in, then release them as each bird lifts off.
+      const tuck =
+        ease(clamp((launchTime + 280) / 190)) * (1 - ease(clamp((launchTime + 90) / 180)))
       const open = ease(clamp(Math.min(t, 1 - t) * 12))
       const flap = Math.sin(t * 76 + i)
       const pos = (u: number) => [curve(xs, u), curve(ys, u) + i * open * 13 * Math.sin(u * 9)]
@@ -98,32 +124,48 @@ function launch(svg: SVGSVGElement, landscape: HTMLElement) {
       if (!entered && y >= top && x >= left && x <= left + w) {
         entered = true
         landscape.dispatchEvent(
-          new CustomEvent("flight-enter", { detail: { x: (x - left) / w, y: (y - top) / h } }),
+          new CustomEvent("flight-enter", {
+            detail: { x: (x - left) / w, y: (y - top) / h },
+          }),
         )
       }
       const [nx, ny] = pos(Math.min(1, t + 0.003))
       const bank = Math.atan2(ny - y, Math.abs(nx - x) + 0.2) * 32 * Math.sign(nx - x)
       const size = mix(1, (w < 500 ? 0.73 : 1) * (0.94 + 0.17 * Math.cos(t * 12)), open)
-      group.setAttribute("transform", `translate(${x} ${y}) rotate(${bank * open}) scale(${size})`)
-      const tip = mix(-21, -8 + flap * 13, open)
-      const span = mix(13, 22 - Math.abs(flap) * 5, open)
-      const elbow = mix(-21, -5 + flap * 5, open)
-      const joint = mix(0, -1 + flap * 5, open)
-      const rightElbow = i
-        ? [7 + 3 * open, elbow]
-        : [mix(4, 10, open), mix(-15, -5 + flap * 5, open)]
-      const rightTip = i ? [span, tip] : [mix(7, span, open), mix(-9, tip, open)]
-      const outline = [
+      group.setAttribute(
+        "transform",
+        `translate(${x} ${y}) rotate(${bank * open}) scale(${size * (1 - 0.09 * tuck)} ${size * (1 - 0.18 * tuck)})`,
+      )
+      const tip = -8 + flap * 13
+      const span = 22 - Math.abs(flap) * 5
+      const elbow = -5 + flap * 5
+      const joint = -1 + flap * 5
+      // Keep the same path commands through the fold. Mirror the second
+      // silhouette so neither wing has to turn inside out during takeoff.
+      const flying: Vertex[] = [
         [-span, tip],
-        [-7 - 3 * open, elbow],
-        [0, -6 + open * 3],
-        rightElbow,
-        rightTip,
-        [3 + open * 6, joint],
-        [0, open * 4],
-        [-3 - open * 6, joint],
+        [-10, elbow],
+        [-10, elbow],
+        [0, -3],
+        [10, elbow],
+        [span, tip],
+        [span, tip],
+        [9, joint],
+        [0, 4],
+        [-9, joint],
+        [-9, joint],
+        // The detached tip folds into the leading edge of the wing.
+        [span, tip],
+        [span, tip],
+        [span, tip],
       ]
-      shape.setAttribute("d", "M" + outline.map(point => point.join(" ")).join("L") + "Z")
+      const points = outline.map(
+        ([x, y], index): Vertex => [
+          mix(x, flying[index][0] * (i ? -1 : 1), open),
+          mix(y, flying[index][1], open),
+        ],
+      )
+      shape.setAttribute("d", pathData(points, open, "menu"))
       const tail = nx < x ? open : -open
       fold.setAttribute("points", `0,${4 * open} ${6 * tail},${-open} ${10 * tail},${9 * open}`)
       const trace = []
@@ -216,13 +258,13 @@ export default function Monogram() {
           <polyline />
           <polyline />
         </g>
-        {[13, 27].map(x => (
-          <g key={x} className="wing" transform={`translate(${x} 24)`}>
-            <path d={restingV(x)} />
+        {wings.map(({ x, outline }) => (
+          <g key={x} className="wing" transform={`translate(${x} ${baseline})`}>
+            <path d={pathData(outline, 0, "menu")} />
             <polygon opacity=".6" />
           </g>
         ))}
-        <circle cx="40" cy="21" r="3" opacity=".6" />
+        <circle {...dot} />
       </svg>
     </a>
   )

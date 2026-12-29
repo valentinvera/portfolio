@@ -1,4 +1,4 @@
-import { restingV } from "../mark-path"
+import { baseline, dot, pathData, wings } from "../mark-path"
 
 // Sample the same paths as the navbar, then send ink from each label to the mark.
 export function inkFlight(
@@ -12,14 +12,14 @@ export function inkFlight(
   mask.height = 78
   const c = mask.getContext("2d")!
   c.scale(3, 3)
-  for (const x of [13, 27]) {
+  for (const { x, outline } of wings) {
     c.save()
-    c.translate(x, 24)
-    c.fill(new Path2D(restingV(x)))
+    c.translate(x, baseline)
+    c.fill(new Path2D(pathData(outline)))
     c.restore()
   }
   c.beginPath()
-  c.arc(40, 21, 3, 0, Math.PI * 2)
+  c.arc(dot.cx, dot.cy, dot.r, 0, Math.PI * 2)
   c.fill()
   const pixels = c.getImageData(0, 0, 132, 78).data
   const scale = Math.min(width / 190, height / 102, 1.6)
